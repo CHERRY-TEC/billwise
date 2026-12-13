@@ -16,7 +16,7 @@ What it does:
 • Highlights the **highest bill of the year**, plus totals and monthly averages
 • Bonus: warns automatically when any bill jumps by **more than 20%**
 
-We built it as a self-contained browser app using HTML, CSS and JavaScript, with localStorage so the data stays on your own device. Along the way we worked with data modelling, date arithmetic, percentage comparisons, sorting and table rendering — and learned how much a useful tool depends on clean, consistent data.
+We built the main edition in C as a menu-driven terminal app that saves to a local CSV file, plus a self-contained browser edition in HTML, CSS and JavaScript with localStorage so the data stays on your own device. Along the way we worked with data modelling, date arithmetic, percentage comparisons, sorting and table rendering — and learned how much a useful tool depends on clean, consistent data.
 
 The biggest takeaway for me: a project doesn't need to be huge to be useful. Ours solves a problem we personally face every month.
 
