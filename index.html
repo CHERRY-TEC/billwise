@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>BillWise — Monthly Bill Tracker</title>
+<style>
+  :root {
+    --bg: #f4f7fb;
+    --card: #ffffff;
+    --ink: #10243a;
+    --muted: #6b7c93;
+    --line: #e5ebf3;
+    --brand: #2563eb;
+    --brand-2: #06b6d4;
+    --good: #16a34a;
+    --bad: #dc2626;
+    --warn: #d97706;
+    --shadow: 0 10px 30px rgba(16, 36, 58, .08);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: var(--ink);
+    background: linear-gradient(135deg, #eef4ff 0%, #f4f7fb 45%, #e8fbfc 100%);
+    min-height: 100vh;
+  }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 28px 18px 60px; }
+  header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 22px; }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .logo {
+    width: 44px; height: 44px; border-radius: 13px; display: grid; place-items: center;
+    font-size: 22px; background: linear-gradient(135deg, var(--brand), var(--brand-2));
+    box-shadow: 0 6px 16px rgba(37,99,235,.28);
+  }
+  h1 { margin: 0; font-size: 24px; letter-spacing: -.4px; }
+  .sub { margin: 3px 0 0; color: var(--muted); font-size: 13px; }
+  .tools { display: flex; gap: 8px; flex-wrap: wrap; }
+  button, .btn {
+    border: 1px solid var(--line); background: var(--card); color: var(--ink);
+    padding: 9px 14px; border-radius: 10px; font-size: 13px; font-weight: 600;
+    cursor: pointer; transition: .15s;
+  }
+  button:hover { border-color: var(--brand); color: var(--brand); }
+  button.primary { background: var(--brand); color: #fff; border-color: var(--brand); }
+  button.primary:hover { background: #1d4ed8; color: #fff; }
+  button.ghost { background: transparent; }
+  button.danger:hover { border-color: var(--bad); color: var(--bad); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); padding: 20px; margin-bottom: 18px; }
+  .card h2 { margin: 0 0 4px; font-size: 16px; }
+  .card .hint { margin: 0 0 16px; color: var(--muted); font-size: 12.5px; }
+  .row-top { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; justify-content: space-between; }
+  label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 6px; }
+  input[type="month"], input[type="number"] {
+    border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px;
+    font: inherit; font-size: 14px; color: var(--ink); background: #fff; outline: none;
+  }
+  input:focus { border-color: var(--brand); box-shadow: 0 0 0 3px rgba(37,99,235,.12); }
+  input[type="number"] { width: 100%; }
+  .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin: 18px 0; }
+  .billbox { border: 1px solid var(--line); border-radius: 13px; padding: 14px; background: #fbfdff; }
+  .billbox .head { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 13px; margin-bottom: 10px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; flex: 0 0 auto; }
+  .paidline { display: flex; align-items: center; gap: 7px; margin-top: 10px; font-size: 12px; color: var(--muted); cursor: pointer; }
+  .paidline input { accent-color: var(--good); width: 15px; height: 15px; }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .stat { border: 1px solid var(--line); border-radius: 14px; padding: 16px; background: linear-gradient(180deg, #fff, #fbfdff); }
+  .stat .k { font-size: 12px; color: var(--muted); font-weight: 700; }
+  .stat .v { font-size: 25px; font-weight: 800; margin-top: 6px; letter-spacing: -.6px; }
+  .stat .d { font-size: 12px; margin-top: 5px; color: var(--muted); }
+  .up { color: var(--bad); } .down { color: var(--good); }
+  .warnbox { background: #fff7ed; border: 1px solid #fed7aa; color: #9a3412; border-radius: 14px; padding: 14px 16px; margin-bottom: 18px; }
+  .warnbox strong { display: block; margin-bottom: 6px; }
+  .warnbox ul { margin: 0; padding-left: 18px; font-size: 13px; line-height: 1.7; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  th { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .5px; }
+  tr:last-child td { border-bottom: none; }
+  .pill { display: inline-flex; align-items: center; gap: 5px; padding: 4px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; border: 1px solid transparent; }
+  .pill.paid { background: #dcfce7; color: #166534; }
+  .pill.unpaid { background: #fee2e2; color: #991b1b; }
+  .pill.click { cursor: pointer; }
+  .pill.click:hover { filter: brightness(.96); }
+  .pill.spike { background: #fff7ed; color: #9a3412; border-color: #fed7aa; }
+  .table-scroll { overflow-x: auto; }
+  .empty { color: var(--muted); font-size: 13px; padding: 10px 0; }
+  .flexhead { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .foot { color: var(--muted); font-size: 12px; text-align: center; margin-top: 24px; }
+  @media (max-width: 760px) {
+    .grid4, .stats { grid-template-columns: repeat(2, 1fr); }
+    h1 { font-size: 20px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="logo">💡</div>
+      <div>
+        <h1>BillWise</h1>
+        <p class="sub">Track. Compare. Stay ahead of the spikes.</p>
+      </div>
+    </div>
+    <div class="tools">
+      <button id="demoBtn" class="ghost">Load demo data</button>
+      <button id="clearBtn" class="danger">Clear all</button>
+    </div>
+  </header>
+
+  <div id="alerts"></div>
+
+  <section class="card">
+    <div class="row-top">
+      <div>
+        <h2>Record a month</h2>
+        <p class="hint">Enter the four utility bills and mark each as paid or unpaid.</p>
+      </div>
+      <div>
+        <label for="selMonth">Month</label>
+        <input type="month" id="selMonth" />
+      </div>
+    </div>
+
+    <div class="grid4" id="billGrid"></div>
+
+    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+      <button id="saveBtn" class="primary">💾 Save month</button>
+      <button id="resetBtn" class="ghost">Reset fields</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="flexhead" style="margin-bottom:14px;">
+      <div>
+        <h2>This month vs last month</h2>
+        <p class="hint" id="compareHint" style="margin:0;"></p>
+      </div>
+    </div>
+    <div class="table-scroll">
+      <table id="compareTable">
+        <thead><tr><th>Category</th><th>Last month</th><th>This month</th><th>Change</th><th>Status</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="flexhead" style="margin-bottom:14px;">
+      <div>
+        <h2>Year at a glance</h2>
+        <p class="hint" id="yearHint" style="margin:0;"></p>
+      </div>
+    </div>
+    <div class="stats" id="stats"></div>
+  </section>
+
+  <section class="card">
+    <div class="flexhead" style="margin-bottom:14px;">
+      <div>
+        <h2>All recorded months</h2>
+        <p class="hint" style="margin:0;">Click a Paid / Unpaid badge to toggle it.</p>
+      </div>
+    </div>
+    <div class="table-scroll">
+      <table id="historyTable">
+        <thead><tr><th>Month</th><th>Electricity</th><th>Water</th><th>Gas</th><th>Internet</th><th>Total</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div id="emptyMsg" class="empty" style="display:none;">No months recorded yet — save one above or load the demo data.</div>
+  </section>
+
+  <p class="foot">BillWise · data is stored privately in your browser (localStorage)</p>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  const KEY = "billwise.v1";
+  const CATS = [
+    { key: "electricity", label: "Electricity", icon: "⚡", color: "#eab308" },
+    { key: "water",       label: "Water",       icon: "💧", color: "#0ea5e9" },
+    { key: "gas",         label: "Gas",         icon: "🔥", color: "#ef4444" },
+    { key: "internet",    label: "Internet",    icon: "🌐", color: "#8b5cf6" }
+  ];
+  const THRESHOLD = 20;
+
+  let records = load();
+
+  function load() {
+    try {
+      const raw = localStorage.getItem(KEY);
+      if (!raw) return [];
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (e) { return []; }
+  }
+  function save() { localStorage.setItem(KEY, JSON.stringify(records)); }
+
+  function monthValue(d) {
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0");
+  }
+  function prevMonth(m) {
+    const [y, mo] = m.split("-").map(Number);
+    const d = new Date(y, mo - 2, 1);
+    return monthValue(d);
+  }
+  function monthLabel(m) {
+    const [y, mo] = m.split("-").map(Number);
+    return new Date(y, mo - 1, 1).toLocaleString("en", { month: "short", year: "numeric" });
+  }
+  function money(n) {
+    return "₹" + Number(n || 0).toLocaleString("en-IN", { maximumFractionDigits: 2 });
+  }
+  function get(m) { return records.find(r => r.month === m); }
+  function total(r) {
+    if (!r) return 0;
+    return CATS.reduce((s, c) => s + (Number(r.bills[c.key]?.amount) || 0), 0);
+  }
+  function pct(a, b) {
+    if (!b) return a ? 100 : 0;
+    return ((a - b) / b) * 100;
+  }
+  function sorted() { return [...records].sort((a, b) => b.month.localeCompare(a.month)); }
+
+  const $ = id => document.getElementById(id);
+
+  function buildForm() {
+    $("billGrid").innerHTML = CATS.map(c => `
+      <div class="billbox">
+        <div class="head"><span class="dot" style="background:${c.color}"></span>${c.icon} ${c.label}</div>
+        <label for="amt_${c.key}">Amount (₹)</label>
+        <input type="number" id="amt_${c.key}" min="0" step="1" placeholder="0" />
+        <label class="paidline"><input type="checkbox" id="paid_${c.key}" /> Paid</label>
+      </div>`).join("");
+  }
+
+  function fillForm() {
+    const r = get($("selMonth").value);
+    CATS.forEach(c => {
+      $("amt_" + c.key).value = r?.bills[c.key]?.amount ?? "";
+      $("paid_" + c.key).checked = !!r?.bills[c.key]?.paid;
+    });
+  }
+
+  function saveMonth() {
+    const m = $("selMonth").value;
+    if (!m) return;
+    const bills = {};
+    CATS.forEach(c => {
+      const v = parseFloat($("amt_" + c.key).value);
+      bills[c.key] = { amount: isNaN(v) || v < 0 ? 0 : v, paid: $("paid_" + c.key).checked };
+    });
+    const existing = get(m);
+    if (existing) existing.bills = bills;
+    else records.push({ month: m, bills: bills });
+    save();
+    render();
+  }
+
+  function togglePaid(month, key) {
+    const r = get(month);
+    if (!r || !r.bills[key]) return;
+    r.bills[key].paid = !r.bills[key].paid;
+    save();
+    render();
+  }
+
+  function delMonth(month) {
+    if (!confirm("Delete all bills for " + monthLabel(month) + "?")) return;
+    records = records.filter(r => r.month !== month);
+    save();
+    render();
+  }
+
+  function renderAlerts(m, cur, prev) {
+    const spikes = CATS.filter(c => {
+      const a = Number(cur?.bills[c.key]?.amount) || 0;
+      const b = Number(prev?.bills[c.key]?.amount) || 0;
+      return b > 0 && pct(a, b) > THRESHOLD;
+    });
+    if (!spikes.length) { $("alerts").innerHTML = ""; return; }
+    $("alerts").innerHTML = `<div class="warnbox">
+      <strong>⚠️ Heads up — ${spikes.length} bill${spikes.length > 1 ? "s" : ""} rose by more than ${THRESHOLD}% in ${monthLabel(m)}</strong>
+      <ul>${spikes.map(c => {
+        const a = Number(cur.bills[c.key].amount), b = Number(prev.bills[c.key].amount);
+        return `<li><b>${c.icon} ${c.label}</b>: ${money(b)} → ${money(a)} (<b>+${pct(a,b).toFixed(1)}%</b>)</li>`;
+      }).join("")}</ul>
+    </div>`;
+  }
+
+  function renderCompare(m, cur, prev) {
+    $("compareHint").textContent = `${monthLabel(prevMonth(m))} → ${monthLabel(m)}`;
+    const body = $("compareTable").querySelector("tbody");
+    if (!cur && !prev) {
+      body.innerHTML = `<tr><td colspan="5" class="empty">No data to compare yet.</td></tr>`;
+      return;
+    }
+    body.innerHTML = CATS.map(c => {
+      const a = Number(cur?.bills[c.key]?.amount) || 0;
+      const b = Number(prev?.bills[c.key]?.amount) || 0;
+      const change = a - b;
+      const pc = pct(a, b);
+      let cls = "", arrow = "→", status = "No prior data";
+      if (b) {
+        if (change > 0) { cls = "up"; arrow = "▲"; status = pc > THRESHOLD ? "⚠ Big rise" : "Up"; }
+        else if (change < 0) { cls = "down"; arrow = "▼"; status = "Down"; }
+        else status = "No change";
+      } else if (a) { cls = "up"; arrow = "▲"; status = "New bill"; }
+      const badge = pc > THRESHOLD && b ? ` <span class="pill spike">+${THRESHOLD}% alert</span>` : "";
+      return `<tr>
+        <td><b>${c.icon} ${c.label}</b></td>
+        <td>${b ? money(b) : "—"}</td>
+        <td><b>${money(a)}</b></td>
+        <td class="${cls}">${b ? `${arrow} ${change >= 0 ? "+" : "−"}${money(Math.abs(change))} (${change >= 0 ? "+" : ""}${pc.toFixed(1)}%)` : "—"}</td>
+        <td><span class="pill ${change > 0 ? "unpaid" : change < 0 ? "paid" : ""}">${status}</span>${badge}</td>
+      </tr>`;
+    }).join("");
+  }
+
+  function renderStats(m) {
+    const year = m.split("-")[0];
+    const yearRecords = records.filter(r => r.month.startsWith(year));
+    $("yearHint").textContent = `Highest single bill and totals for ${year}`;
+
+    let top = null;
+    yearRecords.forEach(r => CATS.forEach(c => {
+      const amt = Number(r.bills[c.key]?.amount) || 0;
+      if (!top || amt > top.amount) top = { amount: amt, cat: c, month: r.month };
+    }));
+
+    const paidCount = yearRecords.reduce((n, r) => n + CATS.filter(c => r.bills[c.key]?.paid).length, 0);
+    const totalCount = yearRecords.length * CATS.length;
+    const yearTotal = yearRecords.reduce((s, r) => s + total(r), 0);
+    const monthlyAvg = yearRecords.length ? yearTotal / yearRecords.length : 0;
+
+    $("stats").innerHTML = `
+      <div class="stat"><div class="k">🏆 Highest bill of ${year}</div>
+        <div class="v">${top ? money(top.amount) : "—"}</div>
+        <div class="d">${top ? `${top.cat.icon} ${top.cat.label} · ${monthLabel(top.month)}` : "No data yet"}</div></div>
+      <div class="stat"><div class="k">💰 Total spent in ${year}</div>
+        <div class="v">${money(yearTotal)}</div><div class="d">Across ${yearRecords.length} month${yearRecords.length === 1 ? "" : "s"}</div></div>
+      <div class="stat"><div class="k">📊 Monthly average</div>
+        <div class="v">${money(monthlyAvg)}</div><div class="d">${year ? "For " + year : ""}</div></div>
+      <div class="stat"><div class="k">✅ Paid bills</div>
+        <div class="v">${paidCount}/${totalCount}</div><div class="d">${totalCount - paidCount} still unpaid</div></div>`;
+  }
+
+  function renderHistory() {
+    const rows = sorted();
+    const body = $("historyTable").querySelector("tbody");
+    $("emptyMsg").style.display = rows.length ? "none" : "block";
+    body.innerHTML = rows.map(r => {
+      const pm = get(prevMonth(r.month));
+      const cells = CATS.map(c => {
+        const b = r.bills[c.key] || { amount: 0, paid: false };
+        const prevAmt = Number(pm?.bills[c.key]?.amount) || 0;
+        const spike = prevAmt > 0 && pct(b.amount, prevAmt) > THRESHOLD;
+        return `<td><span class="pill click ${b.paid ? "paid" : "unpaid"}" data-m="${r.month}" data-k="${c.key}" title="Click to toggle">${b.paid ? "✓" : "○"} ${money(b.amount)}</span>${spike ? " <span class='pill spike'>+20%</span>" : ""}</td>`;
+      }).join("");
+      return `<tr><td><b>${monthLabel(r.month)}</b></td>${cells}<td><b>${money(total(r))}</b></td>
+        <td><button class="danger ghost" data-del="${r.month}">Delete</button></td></tr>`;
+    }).join("");
+
+    body.querySelectorAll("[data-m][data-k]").forEach(el =>
+      el.addEventListener("click", () => togglePaid(el.dataset.m, el.dataset.k)));
+    body.querySelectorAll("[data-del]").forEach(el =>
+      el.addEventListener("click", () => delMonth(el.dataset.del)));
+  }
+
+  function render() {
+    const m = $("selMonth").value || monthValue(new Date());
+    $("selMonth").value = m;
+    const cur = get(m), prev = get(prevMonth(m));
+    renderAlerts(m, cur, prev);
+    renderCompare(m, cur, prev);
+    renderStats(m);
+    renderHistory();
+  }
+
+  function demoData() {
+    const y = new Date().getFullYear();
+    const months = [`${y}-01`, `${y}-02`, `${y}-03`, `${y}-04`, `${y}-05`];
+    const amounts = [
+      [2800, 950, 700, 999],
+      [3100, 1000, 750, 999],
+      [3600, 1050, 800, 1099],
+      [5200, 1200, 950, 1199],
+      [4900, 1150, 900, 1199]
+    ];
+    records = months.map((m, i) => ({
+      month: m,
+      bills: Object.fromEntries(CATS.map((c, j) => [c.key, { amount: amounts[i][j], paid: !(i === 4 && j === 2) }]))
+    }));
+    save();
+    $("selMonth").value = months[3];
+    fillForm();
+    render();
+  }
+
+  $("selMonth").value = monthValue(new Date());
+  buildForm();
+  fillForm();
+  $("selMonth").addEventListener("change", () => { fillForm(); render(); });
+  $("saveBtn").addEventListener("click", saveMonth);
+  $("resetBtn").addEventListener("click", fillForm);
+  $("demoBtn").addEventListener("click", demoData);
+  $("clearBtn").addEventListener("click", () => {
+    if (!confirm("Delete all recorded bills?")) return;
+    records = []; save(); fillForm(); render();
+  });
+  render();
+})();
+</script>
+</body>
+</html>
